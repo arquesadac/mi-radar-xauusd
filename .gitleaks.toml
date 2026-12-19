@@ -1,0 +1,6 @@
+# Configuración de gitleaks para MI RADAR XAUUSD.
+# Usa todas las reglas estándar de gitleaks (claves de API, tokens, contraseñas...).
+title = "MI RADAR XAUUSD"
+
+[extend]
+useDefault = true

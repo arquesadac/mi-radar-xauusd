@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "MI RADAR XAUUSD",
+  "version": "0.5.2",
+  "description": "Lee las cajas del indicador Algoritmo - AlejandroFx en TradingView y calcula sus confluencias. Solo lectura, todo local.",
+  "permissions": ["storage", "notifications"],
+  "icons": { "16": "iconos/icono-16.png", "48": "iconos/icono-48.png", "128": "iconos/icono-128.png" },
+  "background": { "service_worker": "fondo.js" },
+  "action": { "default_title": "Mostrar u ocultar MI RADAR XAUUSD", "default_icon": { "16": "iconos/icono-16.png", "48": "iconos/icono-48.png" } },
+  "content_scripts": [
+    {
+      "matches": ["https://*.tradingview.com/chart/*"],
+      "js": ["lector/lector-tv.js", "dibujo/dibujante-tv.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*.tradingview.com/chart/*"],
+      "js": [
+        "motor/cajas.js",
+        "motor/confluencias.js",
+        "motor/niveles.js",
+        "motor/retesteo.js", "motor/filtro1h.js",
+        "interfaz/panel.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

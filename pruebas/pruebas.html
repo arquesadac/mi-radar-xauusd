@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MI RADAR XAUUSD — Pruebas del motor</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; background: #111; color: #eee; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .resumen { font-size: 16px; margin: 8px 0 20px; padding: 10px 14px; border-radius: 6px; }
+  .bien { background: #12351c; border: 1px solid #2e7d32; }
+  .mal { background: #3d1414; border: 1px solid #c62828; }
+  h2 { font-size: 14px; color: #9aa; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .p { padding: 4px 0; font-size: 14px; }
+  .ok::before { content: "✔ "; color: #4caf50; }
+  .no::before { content: "✘ "; color: #ef5350; }
+  .err { color: #ef9a9a; font-size: 13px; margin-left: 20px; font-family: Consolas, monospace; }
+  pre { background: #1b1b1b; padding: 12px; border-radius: 6px; font-size: 13px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>MI RADAR XAUUSD — Pruebas del motor</h1>
+<div>Abra este archivo con doble clic. No necesita internet ni instalar nada.</div>
+<div id="resumen" class="resumen">Corriendo…</div>
+<div id="lista"></div>
+<h2>Zonas calculadas con la lectura real (14-dic 22:33)</h2>
+<pre id="zonas"></pre>
+
+<script src="../motor/cajas.js"></script>
+<script src="../motor/confluencias.js"></script>
+<script src="../motor/niveles.js"></script>
+<script src="../motor/retesteo.js"></script>
+<script src="../motor/filtro1h.js"></script>
+<script src="mini-prueba.js"></script>
+<script src="datos/captura-2026-12-14-2233.js"></script>
+<script src="pruebas-motor.js"></script>
+<script>
+  (function () {
+    var r = MiniPrueba.correr();
+    var res = document.getElementById('resumen');
+    res.textContent = r.pasaron + ' de ' + r.total + ' pruebas pasaron' + (r.fallaron ? ' — ' + r.fallaron + ' fallaron' : '');
+    res.className = 'resumen ' + (r.fallaron ? 'mal' : 'bien');
+    var lista = document.getElementById('lista');
+    var grupo = null;
+    r.resultados.forEach(function (x) {
+      if (x.grupo !== grupo) { grupo = x.grupo; var h = document.createElement('h2'); h.textContent = grupo; lista.appendChild(h); }
+      var d = document.createElement('div'); d.className = 'p ' + (x.ok ? 'ok' : 'no'); d.textContent = x.nombre; lista.appendChild(d);
+      if (!x.ok) { var e = document.createElement('div'); e.className = 'err'; e.textContent = x.error; lista.appendChild(e); }
+    });
+
+    // Resumen legible de las zonas reales
+    var R = MiRadar, CAP = CAPTURA_2233, ids = R.identificarVariaciones(CAP.instances), txt = [];
+    ['V1', 'V2'].forEach(function (v) {
+      var c = R.clasificarCajas(CAP.instances[ids[v]]);
+      var req = R.VARIACIONES[v].requeridas;
+      var cl = R.clasificarZonas(R.calcularZonas(c.cajas, req), { requeridas: req });
+      var f = function (z) { return z.bottom.toFixed(3) + ' – ' + z.top.toFixed(3) + '  (' + z.numCajas + ' cajas)'; };
+      txt.push(v + ':');
+      txt.push('  ★ ' + (cl.fuerte ? f(cl.fuerte) + (cl.empate ? '  [empate entre ' + cl.empate.conCuantas + ', gana la más ancha]' : '') : 'ninguna zona completa'));
+      cl.otrasCompletas.forEach(function (z) { txt.push('  ✔ ' + f(z)); });
+      cl.incompletas.forEach(function (z) { txt.push('  · falta ' + z.faltan[0] + ': ' + f(z)); });
+      if (cl.fuerte) {
+        var n = R.nivelesDeZona(cl.fuerte, c.bloques, 0.9);
+        txt.push(n.ok ? '  Entrada ' + n.entrada.toFixed(2) + ' · SL ' + n.sl.toFixed(2) + ' · TP ' + n.tp.toFixed(2) + ' · piso ' + n.piso.toFixed(2) + ' (' + n.reglaPiso + ') · relación real ' + n.relacionReal.toFixed(2) + ':1' : '  Sin niveles: ' + n.motivo);
+      }
+      txt.push('');
+    });
+    document.getElementById('zonas').textContent = txt.join('\n');
+  })();
+</script>
+</body>
+</html>

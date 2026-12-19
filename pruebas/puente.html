@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Puente de pruebas</title></head>
+<body>
+<p>Puente de pruebas de MI RADAR XAUUSD: pasa los archivos de la extensión a la pestaña de TradingView que abrió esta ventana (solo para probar sin instalar). Se puede cerrar.</p>
+<script>
+  var ARCHIVOS = ['motor/cajas.js', 'motor/confluencias.js', 'motor/niveles.js', 'motor/retesteo.js', 'motor/filtro1h.js',
+    'interfaz/panel.js', 'lector/lector-tv.js', 'dibujo/dibujante-tv.js'];
+  var destino = window.opener || (window.parent !== window ? window.parent : null);
+  Promise.all(ARCHIVOS.map(function (a) { return fetch('../' + a + '?' + Date.now()).then(function (r) { return r.text(); }); }))
+    .then(function (textos) {
+      var archivos = {};
+      ARCHIVOS.forEach(function (a, i) { archivos[a] = textos[i]; });
+      if (destino) destino.postMessage({ __miRadarPuente: true, archivos: archivos }, 'https://es.tradingview.com');
+      document.body.insertAdjacentHTML('beforeend', '<p>Enviados ' + ARCHIVOS.length + ' archivos.</p>');
+    });
+</script>
+</body></html>

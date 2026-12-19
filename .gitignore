@@ -1,0 +1,16 @@
+# Archivos del sistema y del editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+*.log
+
+# Nunca subir secretos
+.env
+.env.*
+*.pem
+*.key
+*.crx
+
+# Exportaciones del radar (datos de trading de la usuaria)
+mi-radar-entradas-*.csv
